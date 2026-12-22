@@ -1,0 +1,153 @@
+
+[
+    {
+        "text": "можешь, пожалуйста, открыть мне телеграм",
+        "expected_intent": "open_app",
+        "expected_params": {"app_name": "telegram"}
+    },
+    {
+        "text": "мне нужен дискорд",
+        "expected_intent": "open_app",
+        "expected_params": {"app_name": "discord"}
+    },
+    {
+        "text": "давай запустим редактор кода",
+        "expected_intent": "open_app",
+        "expected_params": {"app_name": "vscode"}
+    },
+    {
+        "text": "хочу воспользоваться калькулятором",
+        "expected_intent": "open_app",
+        "expected_params": {"app_name": "calc"}
+    },
+    {
+        "text": "покажи содержимое моих файлов",
+        "expected_intent": "open_app",
+        "expected_params": {"app_name": "explorer"}
+    },
+    {
+        "text": "отправь меня на ютуб",
+        "expected_intent": "open_browser",
+        "expected_params": {"url": "https://youtube.com"}
+    },
+    {
+        "text": "хочу посмотреть гугл",
+        "expected_intent": "open_browser",
+        "expected_params": {"url": "https://google.com"}
+    },
+    {
+        "text": "зайди на github",
+        "expected_intent": "open_browser",
+        "expected_params": {"url": "https://github.com"}
+    },
+    {
+        "text": "открой страницу в интернете",
+        "expected_intent": "open_browser",
+        "expected_params": {"url": "https://google.com"}
+    },
+    {
+        "text": "перейди по адресу https://wikipedia.org",
+        "expected_intent": "open_browser",
+        "expected_params": {"url": "https://wikipedia.org"}
+    },
+    {
+        "text": "хочу, чтобы музыка играла потише, на 25 процентов",
+        "expected_intent": "set_volume",
+        "expected_params": {"level": 25}
+    },
+    {
+        "text": "установи громкость 85",
+        "expected_intent": "set_volume",
+        "expected_params": {"level": 85}
+    },
+    {
+        "text": "сделай звук на 0 процентов",
+        "expected_intent": "set_volume",
+        "expected_params": {"level": 0}
+    },
+    {
+        "text": "поставь громкость на максимум, 100",
+        "expected_intent": "set_volume",
+        "expected_params": {"level": 100}
+    },
+    {
+        "text": "сделай так, чтобы ничего не было слышно",
+        "expected_intent": "mute_volume",
+        "expected_params": {"mute": true}
+    },
+    {
+        "text": "верни мне звук",
+        "expected_intent": "mute_volume",
+        "expected_params": {"mute": false}
+    },
+    {
+        "text": "хватит выключенного звука",
+        "expected_intent": "mute_volume",
+        "expected_params": {"mute": false}
+    },
+    {
+        "text": "останови воспроизведение",
+        "expected_intent": "media_control",
+        "expected_params": {"command": "play_pause"}
+    },
+    {
+        "text": "включи следующую композицию",
+        "expected_intent": "media_control",
+        "expected_params": {"command": "next"}
+    },
+    {
+        "text": "верни предыдущую песню",
+        "expected_intent": "media_control",
+        "expected_params": {"command": "prev"}
+    },
+    {
+        "text": "запечатлей происходящее на экране",
+        "expected_intent": "take_screenshot",
+        "expected_params": {}
+    },
+    {
+        "text": "сохрани изображение моего рабочего стола",
+        "expected_intent": "take_screenshot",
+        "expected_params": {}
+    },
+    {
+        "text": "мне нужно заблокировать доступ к компьютеру",
+        "expected_intent": "lock_pc",
+        "expected_params": {}
+    },
+    {
+        "text": "заблокируй рабочую станцию",
+        "expected_intent": "lock_pc",
+        "expected_params": {}
+    },
+    {
+        "text": "расскажи, сколько оперативной памяти установлено",
+        "expected_intent": "system_info",
+        "expected_params": {}
+    },
+    {
+        "text": "какой процессор используется сейчас",
+        "expected_intent": "system_info",
+        "expected_params": {}
+    },
+    {
+        "text": "привет, как настроение",
+        "expected_intent": "chat_fallback",
+        "expected_params": {}
+    },
+    {
+        "text": "спасибо, ты очень помог",
+        "expected_intent": "chat_fallback",
+        "expected_params": {}
+    },
+    {
+        "text": "пока-пока",
+        "expected_intent": "chat_fallback",
+        "expected_params": {}
+    },
+    {
+        "text": "расскажи что-нибудь интересное",
+        "expected_intent": "chat_fallback",
+        "expected_params": {}
+    }
+]

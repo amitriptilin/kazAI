@@ -1,0 +1,9 @@
+PySide6==6.12.1
+scikit-learn==1.9.1
+joblib==1.6.0
+numpy==2.5.5
+psutil==7.2.2
+mss==10.2.0
+pycaw==20260927
+comtypes==1.5.0
+nvidia-ml-py==13.615.71
