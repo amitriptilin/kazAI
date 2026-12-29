@@ -437,8 +437,56 @@ def open_browser(url: str = "https://ya.ru") -> dict:
 
 
 
+YANDEX_MUSIC_NAMES = ("яндекс музыка", "яндекс.музыка", "yandex music")
+YANDEX_MUSIC_URL = "https://music.yandex.ru"
+
+
+def find_store_app(names: tuple) -> str | None:
+    """Приложения из Microsoft Store не имеют .lnk, ищем их AppID."""
+    script = (
+        "[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
+        "Get-StartApps | ConvertTo-Json -Compress"
+    )
+    try:
+        output = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", script],
+            capture_output=True, encoding="utf-8", timeout=10, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).stdout
+        apps = json.loads(output)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+    for app in apps if isinstance(apps, list) else [apps]:
+        if app["Name"].casefold() in names:
+            return app["AppID"]
+
+    return None
+
+
+def open_yandex_music() -> dict:
+    """Приложение на компьютере, а если его нет, то сайт."""
+    for name in YANDEX_MUSIC_NAMES:
+        for app in find_applications(name):
+            if normalize_app_name(app["name"]) == name:
+                os.startfile(app["path"])
+                return {"app": "Яндекс Музыка", "source": app["source"]}
+
+    app_id = find_store_app(YANDEX_MUSIC_NAMES)
+
+    if app_id:
+        os.startfile(f"shell:AppsFolder\\{app_id}")
+        return {"app": "Яндекс Музыка", "source": "store"}
+
+    open_browser(YANDEX_MUSIC_URL)
+    return {"app": "Яндекс Музыка", "source": "browser"}
+
+
 def open_app(app_name: str) -> dict:
     app_name = app_name.strip()
+
+    if app_name == "yandex_music":
+        return open_yandex_music()
 
     if not app_name:
         raise ValueError("Не указано название приложения")

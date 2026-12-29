@@ -30,7 +30,17 @@ UNSUPPORTED_PATTERNS = [
     r"\bзаверши работу\b",
     r"\bперезагрузи компьютер\b",
     r"\bперезагрузи пк\b",
+    r"\bне (открывай|запускай|включай|выключай|блокируй|делай|ставь|меняй)",
+    r"\bзакрой\b",
 ]
+
+
+YANDEX_MUSIC = re.compile(
+    r"\b(включи|открой|открыть|запусти|запустить|вруби)\b.*"
+    r"(\b(яндекс\w*|yandex)[\s.-]*(музык\w*|music)\b"
+    r"|\bмузык\w* (в|на) яндекс\w*)",
+    re.IGNORECASE,
+)
 
 
 def process_command(text: str) -> dict:
@@ -48,6 +58,17 @@ def process_command(text: str) -> dict:
                 "status": "UNSUPPORTED",
                 "message": "Эта команда пока не поддерживается",
             }
+
+    # Явное правило: модель путает Яндекс Музыку с сайтом Яндекса
+    if YANDEX_MUSIC.search(text):
+        return {
+            "status": "READY",
+            "intent": "open_app",
+            "params": {"app_name": "yandex_music"},
+            "confidence": 1.0,
+            "margin": 1.0,
+            "message": "Команда прошла проверку",
+        }
 
     text_vector = vectorizer.transform([text])
     probabilities = model.predict_proba(text_vector)[0]

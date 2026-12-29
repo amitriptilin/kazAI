@@ -69,6 +69,18 @@ def handle_command(text: str) -> dict:
 
     message = execution_result["message"]
 
+    if execution_result["status"] == "ok":
+        data = execution_result.get("data") or {}
+        message = "Готово."
+
+        if intent == "open_app":
+            message = f"Открываю: {data.get('app', 'приложение')}."
+
+            if data.get("source") == "browser":
+                message = (
+                    "Приложение не нашёл, открываю Яндекс Музыку в браузере."
+                )
+
     if intent == "system_info" and execution_result["status"] == "ok":
         message = format_system_info(
             execution_result.get("data") or {}
@@ -107,7 +119,7 @@ if __name__ == "__main__":
 
         print("\nkazAI:")
 
-        if result["intent"] == "system_info" and result["status"] == "EXECUTED":
+        if result.get("intent") == "system_info" and result["status"] == "EXECUTED":
             print(result["message"])
         else:
             print(result)
