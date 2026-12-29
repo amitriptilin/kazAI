@@ -10,7 +10,7 @@ from gui.main_window import MainWindow
 
 def load_fonts():
     font_dir = (
-        Path(__file__).resolve().parent
+        Path(__file__).resolve().parent.parent
         / "assets"
         / "fonts"
         / "nunito_sans"

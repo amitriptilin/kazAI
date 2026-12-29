@@ -3,7 +3,7 @@ import joblib
 
 from pathlib import Path
 
-from extract_params import extract_params
+from extract_params import extract_params, BROWSER_SITES
 from validate_params import validate_params
 
 from text_normalizer import normalize_text
@@ -31,7 +31,7 @@ UNSUPPORTED_PATTERNS = [
     r"\bперезагрузи компьютер\b",
     r"\bперезагрузи пк\b",
     r"\bне (открывай|запускай|включай|выключай|блокируй|делай|ставь|меняй)",
-    r"\bзакрой\b",
+    r"\bне (закрывай|сворачивай|разворачивай|перемещай|переключай)",
 ]
 
 
@@ -41,6 +41,39 @@ YANDEX_MUSIC = re.compile(
     r"|\bмузык\w* (в|на) яндекс\w*)",
     re.IGNORECASE,
 )
+
+
+OPEN_COMMAND = re.compile(
+    r"^(?:пожалуйста )?(?:открой|открыть|запусти|запустить)(?: мне)? (.+)"
+)
+NOT_APP = re.compile(r"http|www|\.(ru|com|org)\b|сайт|страниц|интернет|вкладк|музык|трек|песн")
+
+
+WINDOW_COMMANDS = (
+    ("close", r"закрой|закрыть"),
+    ("focus", r"(?:переключись|переключи|перейди) (?:на|в)"),
+    ("minimize", r"сверни|свернуть"),
+    ("maximize", r"разверни|развернуть"),
+)
+
+
+def window_command(text: str) -> dict | None:
+    text = re.sub(r"^пожалуйста |[ ,]+пожалуйста$|[.!?]+$", "", text)
+
+    moved = re.match(
+        r"(?:перемести|передвинь) (.+?) (?:в|на)?\s*(влево|вправо|левую|правую)",
+        text,
+    )
+    if moved:
+        side = "left" if moved.group(2) in ("влево", "левую") else "right"
+        return {"action": side, "target": moved.group(1)}
+
+    for action, verbs in WINDOW_COMMANDS:
+        found = re.match(rf"(?:{verbs}) (?:окно |приложение )?(.+)", text)
+        if found:
+            return {"action": action, "target": found.group(1)}
+
+    return None
 
 
 def process_command(text: str) -> dict:
@@ -69,6 +102,29 @@ def process_command(text: str) -> dict:
             "margin": 1.0,
             "message": "Команда прошла проверку",
         }
+
+    # «Открой/запусти X»: любое приложение, кроме сайтов и музыки
+    command = OPEN_COMMAND.search(text)
+
+    if command and not NOT_APP.search(command.group(1)):
+        params = extract_params(text, "open_app")
+        name = params.get("app_name", "")
+
+        if name and name not in BROWSER_SITES and name != "браузер":
+            return {
+                "status": "READY",
+                "intent": "open_app",
+                "params": params,
+                "confidence": 1.0,
+                "margin": 1.0,
+                "message": "Команда прошла проверку",
+            }
+
+    window = window_command(text)
+    if window:
+        return {"status": "READY", "intent": "window_control",
+                "params": window, "confidence": 1.0, "margin": 1.0,
+                "message": "Команда прошла проверку"}
 
     text_vector = vectorizer.transform([text])
     probabilities = model.predict_proba(text_vector)[0]

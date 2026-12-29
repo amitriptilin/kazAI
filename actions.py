@@ -16,8 +16,11 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from urllib.parse import urlparse
 from typing import TypeAlias
+import app_launcher
+import window_control
 from app_catalog import (
     find_applications,
+    get_installed_apps,
     normalize_app_name,
     normalize_search_query,
 )
@@ -482,76 +485,43 @@ def open_yandex_music() -> dict:
     return {"app": "Яндекс Музыка", "source": "browser"}
 
 
+VSCODE_QUERIES = {"vscode", "vs code", "visual studio code", "вс код", "вскод", "code"}
+
+
+def open_vscode() -> dict:
+    """Ярлык называется по-разному, поэтому проверяем все варианты."""
+    apps = get_installed_apps()
+
+    for name in ("visual studio code", "code"):
+        for app in apps:
+            if normalize_app_name(app["name"]) == name:
+                os.startfile(app["path"])
+                return {"app": "Visual Studio Code", "source": app["source"]}
+
+    # Стандартные папки установки, если ярлыка и записи в реестре нет
+    for folder in (r"%LOCALAPPDATA%\Programs", "%ProgramFiles%"):
+        path = os.path.expandvars(folder + r"\Microsoft VS Code\Code.exe")
+
+        if os.path.isfile(path):
+            os.startfile(path)
+            return {"app": "Visual Studio Code", "source": "folder"}
+
+    raise FileNotFoundError("Visual Studio Code не найден на этом компьютере")
+
+
 def open_app(app_name: str) -> dict:
     app_name = app_name.strip()
 
     if app_name == "yandex_music":
         return open_yandex_music()
 
+    if app_name.casefold() in VSCODE_QUERIES:
+        return open_vscode()
+
     if not app_name:
         raise ValueError("Не указано название приложения")
 
-    matches = find_applications(app_name)
-
-    if not matches:
-        raise FileNotFoundError(
-            f"Приложение «{app_name}» не найдено"
-        )
-
-    # Принимаем только точное совпадение названия.
-    normalized_query = normalize_search_query(app_name)
-
-    exact_matches = [
-        app
-        for app in matches
-        if normalize_app_name(app["name"]) == normalized_query
-    ]
-
-    if len(exact_matches) == 0:
-        raise FileNotFoundError(
-            f"Приложение «{app_name}» не найдено. "
-            "Попробуй указать полное название."
-        )
-
-    if len(exact_matches) > 1:
-        raise ValueError(
-            f"Найдено несколько приложений с названием «{app_name}»"
-        )
-
-    app = exact_matches[0]
-    app_path = app["path"]
-
-    if not os.path.exists(app_path):
-        raise FileNotFoundError(
-            f"Файл приложения не найден: {app_path}"
-        )
-
-    if app["launch_type"] == "shortcut":
-        os.startfile(app_path)
-        process_id = None
-
-    elif app["launch_type"] == "executable":
-        process = subprocess.Popen(
-            [app_path],
-            creationflags=getattr(
-                subprocess,
-                "CREATE_NO_WINDOW",
-                0,
-            ),
-        )
-        process_id = process.pid
-
-    else:
-        raise ValueError(
-            f"Неизвестный тип запуска: {app['launch_type']}"
-        )
-
-    return {
-        "app": app["name"],
-        "path": app_path,
-        "source": app["source"],
-        "pid": process_id,
-    }
+    return app_launcher.launch(app_name)
 
 
 
@@ -1004,3 +974,9 @@ def execute_action(
             message=str(error),
             data=None,
         )
+
+ACTION_SCHEMA["window_control"] = {
+    "action": (str, window_control.ACTIONS),
+    "target": (str, None),
+}
+ACTION_REGISTRY["window_control"] = window_control.control

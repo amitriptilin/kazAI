@@ -19,10 +19,18 @@ def rim(rect, strength=1.0):
     return QPen(g, 1.2)
 
 
+STATE_COLORS = {
+    "idle": ((43, 224, 214), (139, 112, 255), (255, 128, 190)),
+    "success": ((60, 232, 140), (43, 224, 214), (170, 255, 120)),
+    "warning": ((255, 196, 87), (255, 150, 80), (255, 224, 130)),
+    "error": ((255, 75, 100), (255, 120, 80), (210, 50, 130)),
+}
+
+
 class GlassPanel(QFrame):
-    def __init__(self, radius=24, tint=22):
+    def __init__(self, radius=24, tint=22, accent=None):
         super().__init__()
-        self.radius, self.tint = radius, tint
+        self.radius, self.tint, self.accent = radius, tint, accent
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -36,6 +44,11 @@ class GlassPanel(QFrame):
         p.setBrush(fill)
         p.setPen(rim(rect))
         p.drawRoundedRect(rect, radius, radius)
+        if self.accent:
+            color = STATE_COLORS[self.accent][0]
+            p.setBrush(rgba(*color, 34))
+            p.setPen(QPen(rgba(*color, 190), 1.4))
+            p.drawRoundedRect(rect, radius, radius)
 
 
 class Backdrop(QWidget):
@@ -46,6 +59,12 @@ class Backdrop(QWidget):
     def __init__(self):
         super().__init__()
         self.cache = QPixmap()
+
+    def set_colors(self, colors):
+        self.BLOBS = tuple((*blob[:3], color)
+                           for blob, color in zip(Backdrop.BLOBS, colors))
+        self.cache = QPixmap()
+        self.update()
 
     def paintEvent(self, event):
         if self.cache.size() != self.size():
@@ -72,14 +91,28 @@ class Backdrop(QWidget):
 class Droplet(QWidget):
     """Живая капля: контур медленно колышется, внутри переливается цвет."""
 
-    def __init__(self):
+    def __init__(self, height=230):
         super().__init__()
         self.phase = 0.0
         self.busy = False
-        self.setFixedHeight(230)
+        self.result = None
+        self.setFixedHeight(height)
+        self.reset = QTimer(self)
+        self.reset.setSingleShot(True)
+        self.reset.timeout.connect(self.clear_result)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.animate)
+
+    def flash(self, result):
+        """Показывает итог команды и возвращается к обычному виду."""
+        self.result = result
+        self.reset.start(1600)
+        self.update()
+
+    def clear_result(self):
+        self.result = None
+        self.update()
 
     def showEvent(self, event):
         self.timer.start(33)
@@ -88,7 +121,7 @@ class Droplet(QWidget):
         self.timer.stop()
 
     def animate(self):
-        self.phase += 0.11 if self.busy else 0.028
+        self.phase += 0.11 if self.busy and not self.result else 0.028
         self.update()
 
     def paintEvent(self, event):
@@ -109,14 +142,19 @@ class Droplet(QWidget):
             shape.lineTo(point)
         shape.closeSubpath()
 
+        colors = STATE_COLORS[self.result or "idle"]
+        if self.result == "error":
+            shake = math.sin(self.reset.remainingTime() / 25) * side * 0.025
+            p.translate(shake, 0)
+
         halo = QRadialGradient(c, side * 0.5)
-        halo.setColorAt(0.55, rgba(120, 190, 255, 70))
-        halo.setColorAt(1, rgba(120, 190, 255, 0))
+        halo.setColorAt(0.55, rgba(*colors[0], 80))
+        halo.setColorAt(1, rgba(*colors[0], 0))
         p.fillRect(self.rect(), halo)
 
         p.fillPath(shape, rgba(190, 225, 255, 40))
         p.setClipPath(shape)
-        for k, color in enumerate(((43, 224, 214), (139, 112, 255), (255, 128, 190))):
+        for k, color in enumerate(colors):
             a = t * (0.7 + k * 0.23) + k * 2.1
             spot = c + QPointF(math.cos(a), math.sin(a)) * base * 0.55
             g = QRadialGradient(spot, base * 1.15)

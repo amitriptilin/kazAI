@@ -73,6 +73,12 @@ def handle_command(text: str) -> dict:
         data = execution_result.get("data") or {}
         message = "Готово."
 
+        if intent == "window_control":
+            done = {"close": "Попросил закрыться", "focus": "Переключаюсь на",
+                    "minimize": "Свернул", "maximize": "Развернул",
+                    "left": "Переместил влево", "right": "Переместил вправо"}
+            message = f"{done[data['action']]}: {data['app']}."
+
         if intent == "open_app":
             message = f"Открываю: {data.get('app', 'приложение')}."
 
@@ -85,6 +91,11 @@ def handle_command(text: str) -> dict:
         message = format_system_info(
             execution_result.get("data") or {}
         )
+
+    if (execution_result.get("data") or {}).get("choices"):
+        return {"status": "CHOOSE", "intent": intent,
+                "message": "Нашёл несколько. Что открыть?",
+                "choices": execution_result["data"]["choices"]}
 
     return {
         "status": (

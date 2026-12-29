@@ -21,3 +21,20 @@ QScrollBar:vertical { background: transparent; width: 5px; }
 QScrollBar::handle:vertical { background: rgba(235, 245, 255, 70); border-radius: 2px; min-height: 30px; }
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { height: 0; background: none; }
 """
+
+APP_STYLE += """
+QLabel#cardTitle { font-size: 17px; font-weight: 700; }
+QProgressBar { background: rgba(235, 245, 255, 35); border: none; border-radius: 4px; }
+QProgressBar::chunk { background: #5CE6D8; border-radius: 4px; }
+QProgressBar[hot="true"]::chunk { background: #FF6B85; }
+"""
+
+APP_STYLE += """
+QPushButton:checked { background: rgba(235, 245, 255, 95); border: 1px solid #EAF6FF; }
+"""
+
+APP_STYLE += """
+QListWidget { background: rgba(235, 245, 255, 16); border: none; border-radius: 16px; padding: 6px; }
+QListWidget::item { padding: 6px; border-radius: 10px; }
+QListWidget::item:selected { background: rgba(235, 245, 255, 60); color: #FFFFFF; }
+"""
