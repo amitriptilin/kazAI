@@ -6,19 +6,10 @@ from difflib import SequenceMatcher
 
 import psutil
 
-from app_launcher import ALIASES, TRANSLIT, normalize
+from app_launcher import TRANSLIT, normalize
+from app_names import lookup
 
 ACTIONS = ["close", "focus", "minimize", "maximize", "left", "right"]
-# Имена процессов, не совпадающие с названием приложения
-PROCESS_NAMES = {
-    "vscode": "code", "вс код": "code", "vs code": "code",
-    "visual studio code": "code", "хром": "chrome", "google chrome": "chrome",
-    "блокнот": "notepad", "проводник": "explorer", "стим": "steamwebhelper",
-    "steam": "steamwebhelper", "телегу": "telegram", "тг": "telegram",
-    "дс": "discord", "calc": "calculatorapp",
-}
-
-
 def list_windows() -> list[dict]:
     """Видимые окна в порядке от верхнего к нижнему."""
     user32 = ctypes.windll.user32
@@ -49,9 +40,11 @@ def list_windows() -> list[dict]:
 def match(target: str, windows: list[dict]) -> list[dict]:
     """Сначала по имени процесса, потом по названию в конце заголовка."""
     target = normalize(target)
-    names = {target, *ALIASES.get(target, ())}
-    if target in PROCESS_NAMES:
-        names.add(PROCESS_NAMES[target])
+    names = {target}
+    known = lookup(target)
+    if known:
+        _, _, titles, process = known
+        names |= {*titles, process}
     names = {normalize(n) for n in names}
     names |= {n.translate(TRANSLIT) for n in names}
 

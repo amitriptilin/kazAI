@@ -9,21 +9,7 @@ import re
 import subprocess
 from difflib import SequenceMatcher
 
-# Что как называется в меню «Пуск»
-ALIASES = {
-    "notepad": ("блокнот", "notepad"),
-    "calc": ("калькулятор", "calculator"),
-    "explorer": ("проводник", "file explorer"),
-    "telegram": ("telegram", "telegram desktop"),
-    "vscode": ("visual studio code",),
-    "хром": ("google chrome",),
-    "стим": ("steam",),
-    "доту": ("dota 2",), "дота": ("dota 2",), "доту 2": ("dota 2",),
-    "кс": ("counter-strike 2",), "кс 2": ("counter-strike 2",),
-    "фотошоп": ("adobe photoshop", "photoshop"),
-    "обс": ("obs studio",),
-    "яндекс браузер": ("yandex", "yandex browser", "яндекс браузер"),
-}
+from app_names import lookup
 
 # Программы, которыми можно сломать систему или выполнить что угодно
 BLOCKED_EXE = {
@@ -92,7 +78,8 @@ def installed_apps() -> list[dict]:
 def find(query: str, apps: list[dict]) -> list[dict]:
     """От точного совпадения к похожему. Возвращает лучший уровень."""
     query = normalize(re.sub(r"^(программу|игру)\s+|\s+пожалуйста$", "", query))
-    wanted = {normalize(n) for n in ALIASES.get(query, (query,))}
+    known = lookup(query)
+    wanted = {normalize(n) for n in (known[2] if known else [query])}
     wanted |= {n.translate(TRANSLIT) for n in wanted}
     names = [(normalize(app["Name"]), app) for app in apps]
 

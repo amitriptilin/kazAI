@@ -3,7 +3,7 @@ import os
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QFileInfo, QSettings, QSize, Signal
+from PySide6.QtCore import Qt, QFileInfo, QSettings, QSize, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QFileIconProvider, QHBoxLayout, QLineEdit,
                                QListWidget, QListWidgetItem, QPushButton,
@@ -66,6 +66,34 @@ class AppsPage(QWidget):
             row.addWidget(button)
         layout.addLayout(row)
         self.loaded.connect(self.on_loaded)
+        # Отметки «запущено» обновляются, только пока страница видна
+        self.timer = QTimer(self)
+        self.timer.setInterval(3000)
+        self.timer.timeout.connect(self.update_status)
+
+    def showEvent(self, event):
+        self.timer.start()
+
+    def hideEvent(self, event):
+        self.timer.stop()
+
+    def label(self, name):
+        text = ("★ " if name in self.favorites() else "") + name
+        if window_control.match(name, self.windows):
+            text += "   ● запущено"
+        return text
+
+    def update_status(self):
+        """Меняет только подписи: выделение и прокрутка сохраняются."""
+        try:
+            self.windows = window_control.list_windows()
+        except (OSError, AttributeError):
+            return
+        for row in range(self.list.count()):
+            item = self.list.item(row)
+            name = item.data(Qt.ItemDataRole.UserRole)
+            if name:
+                item.setText(self.label(name))
 
     def favorites(self) -> list:
         return self.store.value("favorites", [], type=list)
@@ -106,10 +134,7 @@ class AppsPage(QWidget):
         for name in names:
             if query not in app_launcher.normalize(name):
                 continue
-            text = ("★ " if name in favorites else "") + name
-            if window_control.match(name, self.windows):
-                text += "   ● запущено"
-            item = QListWidgetItem(self.icon(name), text)
+            item = QListWidgetItem(self.icon(name), self.label(name))
             item.setData(Qt.ItemDataRole.UserRole, name)
             self.list.addItem(item)
 

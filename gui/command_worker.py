@@ -16,6 +16,7 @@ class CommandResult:
     message: str
     data: dict | None = None
     seconds: float = 0.0
+    intent: str = ""
 
 
 def init_com():
@@ -85,14 +86,14 @@ class CommandWorker(QObject):
     def _run(self, command: str) -> CommandResult:
         """Рабочий поток. Всегда возвращает результат, даже при сбое."""
         started = time.perf_counter()
-        data = None
+        data, intent = None, ""
         try:
             result = self.handler(command)
             status, message = result["status"], result["message"]
             if status == "EXECUTED":
                 state = "success"
-                if result.get("intent") == "system_info":
-                    data = result["execution"]["data"]
+                intent = result.get("intent", "")
+                data = result.get("execution", {}).get("data")
             elif status == "EXECUTION_ERROR":
                 state = "error"
             else:
@@ -105,4 +106,4 @@ class CommandWorker(QObject):
             state, message = "error", f"Внутренняя ошибка: {error}"
 
         return CommandResult(command, state, message, data,
-                             time.perf_counter() - started)
+                             time.perf_counter() - started, intent)

@@ -1,23 +1,10 @@
 import re
 
 
-APP_ALIASES = {
-    "notepad": ["блокнот", "нотпад", "ноутпад"],
-    "calc": ["калькулятор", "калькулятором"],
-    "explorer": [
-        "проводник",
-        "мой компьютер",
-        "эксплоурер",
-        "эксплорер",
-        "покажи содержимое моих файлов",
-        "открой мои файлы",
-        "покажи мои файлы",
-        "открой проводник с файлами",
-    ],
-    "discord": ["дискорд", "дс", "дис"],
-    "telegram": ["телеграм", "телегу", "тг"],
-    "vscode": ["вс код", "вскод", "вижуал студио код", "редактор кода"],
-}
+from app_names import APPS
+
+APP_ALIASES = {key: spoken for key, (spoken, _, _) in APPS.items()}
+DEFAULT_URL = "https://google.com"
 
 
 BROWSER_SITES = {
@@ -184,7 +171,7 @@ def extract_params(text: str, intent: str) -> dict:
                 params["url"] = url
                 return params
 
-        params["url"] = "https://google.com"
+        params["url"] = DEFAULT_URL
 
     return params
 

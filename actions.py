@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from typing import TypeAlias
 import app_launcher
+from extract_params import DEFAULT_URL
 import window_control
 from app_catalog import (
     find_applications,
@@ -190,7 +191,7 @@ ACTION_SCHEMA: dict[str, dict[str, ParameterSchema]] = {
 
 ACTION_DEFAULTS = {
     "open_browser": {
-        "url": "https://ya.ru",
+        "url": DEFAULT_URL,
     },
 
     "set_volume": {
@@ -407,7 +408,7 @@ def find_app_in_registry(app_name: str) -> str | None:
 # ACTION 1: OPEN BROWSER
 # ============================================================
 
-def open_browser(url: str = "https://ya.ru") -> dict:
+def open_browser(url: str = DEFAULT_URL) -> dict:
 
     if not isinstance(url, str):
         raise ValueError("URL должен быть строкой")

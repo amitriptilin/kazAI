@@ -28,6 +28,7 @@ from gui import settings
 from gui.apps_page import AppsPage
 from gui.command_worker import CommandWorker
 from gui.cards import animate_in, card, result_card, system_card, text_label
+from gui.screenshot_card import screenshot_card
 from gui.glass import Backdrop, Droplet, GlassPanel
 from gui.styles import APP_STYLE
 
@@ -278,7 +279,9 @@ class MainWindow(QMainWindow):
                 )
                 layout.addWidget(button)
             self.add_card(panel)
-        elif result.data:
+        elif result.intent == "take_screenshot" and result.data:
+            self.add_card(screenshot_card(result.data))
+        elif result.intent == "system_info" and result.data:
             self.add_card(system_card(result.data, result.seconds))
         else:
             self.add_card(result_card(

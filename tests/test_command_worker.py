@@ -44,6 +44,17 @@ class CommandWorkerTest(unittest.TestCase):
         self.assertEqual([r.state for r in self.results],
                          ["success", "error", "success"])
 
+    def test_data_reaches_gui(self):
+        shot = {"path": "a.png", "w": 1, "h": 1}
+        self.worker.handler = lambda _: {
+            "status": "EXECUTED", "message": "", "intent": "take_screenshot",
+            "execution": {"data": shot},
+        }
+        self.worker.submit("скриншот")
+        wait(lambda: self.results)
+        self.assertEqual(self.results[0].data, shot)
+        self.assertEqual(self.results[0].intent, "take_screenshot")
+
     def test_cancel_pending(self):
         for command in "abc":
             self.worker.submit(command)
